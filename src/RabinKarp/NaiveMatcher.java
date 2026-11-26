@@ -110,7 +110,7 @@ public class NaiveMatcher {
       @        != (\sum int j; 0 <= j && j < pattern.length; pattern[j]));
       @ assignable \nothing;
       @*/
-    public static boolean contains(int[] text, int[] pattern) {
+    public static boolean hasMatchingHash(int[] text, int[] pattern) {
 
         if (pattern.length > text.length) {
             return false;
@@ -157,6 +157,9 @@ public class NaiveMatcher {
       @ ensures \result == -1 ==>
       @     (\forall int s; 0 <= s && s <= text.length - pattern.length;
       @         !(\forall int i; 0 <= i && i < pattern.length; pattern[i] == text[s + i]));
+      @ ensures \result != -1 ==>
+      @ (\forall int s; 0 <= s && s < \result;
+      @ !(\forall int i; 0 <= i && i < pattern.length; pattern[i] == text[s + i]));
       @ assignable \nothing;
       @*/
     public static int naiveCore(int[] text, int[] pattern) {
