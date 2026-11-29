@@ -1,0 +1,21 @@
+open goals;0
+Nodes;7,082
+Branches;101
+Interactive steps;24
+Symbolic execution steps;292
+Automode time;98.6s
+Automode time;98659ms
+Avg. time per step;13.932ms
+Rule applications
+Quantifier instantiations;31
+One-step Simplifier apps;1283
+SMT solver apps;12
+Dependency Contract apps;0
+Operation Contract apps;8
+Block/Loop Contract apps;0
+Loop invariant apps;1
+Merge Rule apps;0
+Total rule apps;14,144
+interactive;andRight;12
+interactive;allLeft;6
+interactive;allRight;6
