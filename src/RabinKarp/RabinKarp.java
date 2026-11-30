@@ -1,97 +1,141 @@
 package RabinKarp;
 
-// Introduction to Algorithms page 966
-
-// Missing same characters then the same hash value
-
-// need accessible nothing
-
 public class RabinKarp {
 
-    /*
-     * Computes h = d^(m-1) mod q.
-     * Here computes the weight of the leading digit in an m-digit base-d number.
-     */
     /*@
       @ public normal_behavior
-      @ requires d >= 0;
-      @ requires m >= 1;
-      @ requires q > 1;
-      @ ensures \result >= 0;
-      @ ensures \result < q;
+      @ requires a >= 0 && b >= 0;
+      @ ensures a * b >= 0;
       @ assignable \nothing;
       @*/
-    private static int computeHighOrderFactor(int d, int m, int q) {
-        int h = 1;
-
-        /*@
-          @ loop_invariant 1 <= i && i <= m;
-          @ loop_invariant h >= 0 && h < q;
-          @ assignable \nothing;
-          @ decreases m - i;
-          @*/
-        for (int i = 1; i <= m - 1; i++) {
-            h = (h * d) % q;
-        }
-
-        return h;
+    public static /*@ pure @*/ void mulNonNeg(int a, int b) {
     }
 
-    /*
-     * Computes the hash of the first m characters of s.
-     * Uses method: hash = (...((s[0]*d + s[1])*d + s[2])*d + ...) mod q.
-     * Change String s to array of integers.
-     *
-     * Used to compute both the pattern's hash (fixed for the whole run)
-     * and the text's initial window hash (later updated in O(1) per
-     * shift by rollHash, rather than recomputed from scratch).
-     */
     /*@
       @ public normal_behavior
-      @ requires (\forall int k; 0 <= k && k < s.length; s[k] >= 0);
-      @ requires 1 <= m && m <= s.length;
-      @ requires d >= 0;
-      @ requires q > 1;
-      @ ensures \result >= 0;
-      @ ensures \result < q;
+      @ requires q > 1 && a >= 0;
+      @ ensures 0 <= a % q && a % q < q;
       @ assignable \nothing;
       @*/
-    private static int computeInitialHash(int[] s, int m, int d, int q) {
+    public static /*@ pure @*/ void modRange(int a, int q) {
+    }
+
+
+    /*@
+      @ public normal_behavior
+      @ requires s != null && 0 <= start && length >= 1;
+      @ requires start + length <= s.length;
+      @ requires d >= 0 && q > 1;
+      @ requires (\forall int k; 0 <= k && k < s.length; s[k] >= 0);
+      @ ensures 0 <= \result && \result < q;
+      @ assignable \nothing;
+      @*/
+    public static int computeHashRange(
+            int[] s, int start, int length, int d, int q) {
+
         int hash = 0;
 
         /*@
-          @ loop_invariant 0 <= i && i <= m;
-          @ loop_invariant m <= s.length;
-          @ loop_invariant hash >= 0 && hash < q;
+          @ loop_invariant 0 <= i && i <= length;
+          @ loop_invariant 0 <= hash && hash < q;
           @ assignable \nothing;
-          @ decreases m - i;
+          @ decreases length - i;
           @*/
-        for (int i = 0; i < m; i++) {
-            hash = (d * hash + s[i]) % q;
+        for (int i = 0; i < length; i++) {
+            mulNonNeg(hash, d);
+            modRange(hash * d + s[start + i], q);
+            hash = (hash * d + s[start + i]) % q;
         }
 
         return hash;
     }
 
-    /*
-     * Checks whether pattern[0..pattern.length-1] equals
-     * text[s..s+pattern.length-1].
-     */
+
     /*@
       @ public normal_behavior
-      @ requires 0 <= s;
-      @ requires s + pattern.length <= text.length;
-      @ ensures \result <==> (\forall int i;
-      @            0 <= i && i < pattern.length;
-      @            pattern[i] == text[s + i]);
+      @ requires n >= 0;
+      @ requires d >= 0 && q > 1;
+      @ requires \dl_pow(d, 0) == 1;
+      @ requires (\forall int e; e >= 0;
+      @              \dl_pow(d, e + 1) == d * \dl_pow(d, e));
+      @ ensures 0 <= \result && \result < q;
+      @ ensures \result == \dl_pow(d, n) % q;
       @ assignable \nothing;
       @*/
-    private static boolean matchesAt(int[] text, int[] pattern, int s) {
+    public static int power(int n, int d, int q) {
+
+        int result = 1 % q;
+
+        /*@
+          @ loop_invariant 0 <= i && i <= n;
+          @ loop_invariant 0 <= result && result < q;
+          @ loop_invariant result == \dl_pow(d, i) % q;
+          @ assignable \nothing;
+          @ decreases n - i;
+          @*/
+        for (int i = 0; i < n; i++) {
+            mulNonNeg(result, d);
+            modRange(result * d, q);
+
+            //@ assert \dl_pow(d, i + 1) == d * \dl_pow(d, i);
+
+            result = (result * d) % q;
+        }
+
+        return result;
+    }
+
+
+    /*@
+      @ public normal_behavior
+      @ requires 0 <= currentHash && currentHash < q;
+      @ requires outgoing >= 0 && incoming >= 0;
+      @ requires 0 <= pw && pw < q;
+      @ requires d >= 0 && q > 1;
+      @ ensures 0 <= \result && \result < q;
+      @ ensures \result ==
+      @   (((currentHash - ((outgoing * pw) % q) + q) % q)
+      @       * d + incoming) % q;
+      @ assignable \nothing;
+      @*/
+    public static int rollHash(
+            int currentHash, int outgoing, int incoming,
+            int pw, int d, int q) {
+
+        mulNonNeg(outgoing, pw);
+        modRange(outgoing * pw, q);
+
+        int removed = (outgoing * pw) % q;
+
+        int normalized = (currentHash - removed + q) % q;
+
+        mulNonNeg(normalized, d);
+        modRange(normalized * d + incoming, q);
+
+        int nextHash = (normalized * d + incoming) % q;
+
+        return nextHash;
+    }
+
+
+    /*@
+      @ public normal_behavior
+      @ requires text != null && pattern != null;
+      @ requires 0 <= s;
+      @ requires s + pattern.length <= text.length;
+      @ ensures \result <==>
+      @   (\forall int i; 0 <= i && i < pattern.length;
+      @       pattern[i] == text[s + i]);
+      @ assignable \nothing;
+      @*/
+    public static boolean matchesAt(
+            int[] text, int[] pattern, int s) {
+
         /*@
           @ loop_invariant 0 <= i && i <= pattern.length;
-          @ loop_invariant (\forall int k;
-          @        0 <= k && k < i;
-          @        pattern[k] == text[s + k]);
+          @ loop_invariant
+          @   (\forall int k; 0 <= k && k < i;
+          @       pattern[k] == text[s + k]);
           @ assignable \nothing;
           @ decreases pattern.length - i;
           @*/
@@ -100,190 +144,87 @@ public class RabinKarp {
                 return false;
             }
         }
+
         return true;
     }
 
-    /*
-     * Computes t_{s+1} from t_s (line 9 of RABIN_KARP_MATCHER),
-     * including the correction needed for Java's % operator.
-     *
-     * Rolls the hash forward in O(1) instead of recomputing from
-     * scratch: drop the outgoing digit (weight h = d^(m-1)),
-     * shift the rest up one place (x d), add the incoming digit.
-     *
-     * newT = d * (t - outgoing * h) + incoming   (mod q) with
-     * h is the weight of the leading digit.
-     * t is the current window hash.
-     * outgoing is the digit leaving.
-     * incoming is the digit coming.
-     *
-     * The case newT < 0 corrects Java's % operator.
-     */
+
     /*@
       @ public normal_behavior
-      @ requires d >= 0;
-      @ requires q > 1;
-      @ requires 0 <= t && t < q;
-      @ requires outgoing >= 0;
-      @ requires incoming >= 0;
-      @ ensures \result >= 0;
-      @ ensures \result < q;
-      @ assignable \nothing;
-      @*/
-    private static int rollHash(int t, int d, int h, int outgoing, int incoming, int q) {
-        int newT = (d * (t - outgoing * h) + incoming) % q;
-
-        if (newT < 0) {
-            newT += q;
-        }
-
-        return newT;
-    }
-
-    /*
-     * Finds where `pattern` appears inside `text`, using hash values
-     * instead of comparing letters everywhere.
-     *
-     * Idea: give the pattern a hash value. Slide a same-size
-     * window across the text, giving each window a hash value too.
-     * Only when a window's hash value matches the pattern's do we
-     * bother comparing actual letters (to rule out a lucky coincidence).
-     * This way we skip letter-by-letter checks almost everywhere.
-     */
-    /*@
-      @ public normal_behavior
-      @ requires text != null;
-      @ requires (\forall int k; 0 <= k && k < text.length; text[k] >= 0);
-      @ requires pattern != null;
+      @ requires text != null && pattern != null;
       @ requires pattern.length >= 1;
-      @ requires (\forall int k; 0 <= k && k < pattern.length; pattern[k] >= 0);
-      @ requires d >= 0;
-      @ requires q > 1;
-      @ ensures \result == -1 || \result <= text.length - pattern.length;
-      @ ensures \result != -1 ==>
-      @     (\forall int i; 0 <= i && i < pattern.length; pattern[i] == text[\result + i]);
+      @ requires d >= 0 && q > 1;
+      @ requires (\forall int k; 0 <= k && k < text.length;
+      @              text[k] >= 0);
+      @ requires (\forall int k; 0 <= k && k < pattern.length;
+      @              pattern[k] >= 0);
+      @ requires \dl_pow(d, 0) == 1;
+      @ requires (\forall int e; e >= 0;
+      @              \dl_pow(d, e + 1) == d * \dl_pow(d, e));
+      @ ensures \result == -1 ||
+      @   (0 <= \result &&
+      @    \result + pattern.length <= text.length &&
+      @    (\forall int i; 0 <= i && i < pattern.length;
+      @        text[\result + i] == pattern[i]));
+      @ ensures \result >= 0 ==>
+      @   (\forall int k; 0 <= k && k < \result;
+      @       !(\forall int i; 0 <= i && i < pattern.length;
+      @           text[k + i] == pattern[i]));
       @ ensures \result == -1 ==>
-      @     (\forall int s; 0 <= s && s <= text.length - pattern.length;
-      @         !(\forall int i; 0 <= i && i < pattern.length; pattern[i] == text[s + i]));
+      @   (\forall int k; 0 <= k &&
+      @       k + pattern.length <= text.length;
+      @       !(\forall int i; 0 <= i && i < pattern.length;
+      @           text[k + i] == pattern[i]));
       @ assignable \nothing;
       @*/
-    private static int rabinKarpCore(int[] text, int[] pattern, int d, int q) {
-        int n = text.length;
-        int m = pattern.length;
+    public static int rabinKarpCore(
+            int[] text, int[] pattern, int d, int q) {
 
-        if (m > n) {
+        if (pattern.length > text.length) {
             return -1;
         }
 
-        int h = computeHighOrderFactor(d, m, q); // weight used to roll the hash
-        int p = computeInitialHash(pattern, m, d, q); // pattern's hash value (fixed)
-        int t = computeInitialHash(text, m, d, q); // hash value of the first window
+        int pw = power(pattern.length - 1, d, q);
 
-        // Slide the window one position at a time across the text.
+        int patternHash = computeHashRange(
+                pattern, 0, pattern.length, d, q);
+
+        int windowHash = computeHashRange(
+                text, 0, pattern.length, d, q);
+
         /*@
-          @ loop_invariant 0 <= s && s <= n - m + 1;
-          @ loop_invariant t >= 0 && t < q;
-          @ loop_invariant (\forall int k; 0 <= k && k < s;
-          @     !(\forall int i; 0 <= i && i < m; pattern[i] == text[k + i]));
+          @ loop_invariant 0 <= s &&
+          @   s <= text.length - pattern.length + 1;
+          @ loop_invariant 0 <= windowHash && windowHash < q;
+          @ loop_invariant 0 <= patternHash && patternHash < q;
+          @ loop_invariant 0 <= pw && pw < q;
+          @ loop_invariant
+          @   (\forall int k; 0 <= k && k < s;
+          @       !matchesAt(text, pattern, k));
           @ assignable \nothing;
-          @ decreases n - m - s + 1;
+          @ decreases text.length - pattern.length + 1 - s;
           @*/
-        for (int s = 0; s <= n - m; s++) {
-            // hash value match -> double-check letter by letter,
-            // in case two different chunks happen to share the same hash value.
-            if (p == t && matchesAt(text, pattern, s)) {
-                return s;
+        for (int s = 0;
+             s <= text.length - pattern.length;
+             s++) {
+
+            if (patternHash == windowHash) {
+                if (matchesAt(text, pattern, s)) {
+                    return s;
+                }
             }
-            // Move to the next window: update the hash value cheaply
-            // instead of recomputing it from scratch.
-            if (s < n - m) {
-                t = rollHash(t, d, h, text[s], text[s + m], q);
+
+            if (s < text.length - pattern.length) {
+                windowHash = rollHash(
+                        windowHash,
+                        text[s],
+                        text[s + pattern.length],
+                        pw,
+                        d,
+                        q);
             }
         }
 
         return -1;
-    }
-
-    private static int[] toIntArray(String s) {
-        int[] result = new int[s.length()];
-
-        for (int i = 0; i < s.length(); i++) {
-            result[i] = s.charAt(i);
-        }
-
-        return result;
-    }
-
-    /*
-     * Rabin-Karp string matching.
-     *
-     * Returns the shift of the first occurrence of P in T,
-     * or -1 if P does not occur in T.
-     */
-    public static int rabinKarp(String T, String P, int d, int q) {
-        int[] text = toIntArray(T);
-        int[] pattern = toIntArray(P);
-        return rabinKarpCore(text, pattern, d, q);
-    }
-
-    public static void RABIN_KARP_MATCHER(String T, String P, int d, int q) {
-        int n = T.length();
-        int m = P.length();
-
-        // Compute h = d^{m-1} mod q
-        int h = 1;
-        for (int i = 1; i <= m - 1; i++) {
-            h = (h * d) % q;
-        }
-
-        int p = 0;
-        int t = 0; // Representing t_0 initially
-
-        // Preprocessing
-        // Line 1-3: Compute p and t_0
-        for (int i = 0; i < m; i++) {
-            p = (d * p + P.charAt(i)) % q;
-            t = (d * t + T.charAt(i)) % q;
-        }
-
-        // Matching
-        // Line 4: for s = 0 to n - m
-        for (int s = 0; s <= n - m; s++) {
-            // Line 5: if p == t_s
-            if (p == t) {
-                // Line 6: if P[1..m] == T[s+1..s+m]
-                // Using substring for the exact 1-to-1 range check logic
-                if (P.equals(T.substring(s, s + m))) {
-                    // Line 7: print "Pattern occurs with shift" s
-                    System.out.println("Pattern occurs with shift " + s);
-                }
-            }
-
-            // Line 8: if s < n - m
-            if (s < n - m) {
-                // Line 9: t_{s+1} = (d * (t_s - T[s+1] * h) + T[s+m+1]) mod q
-                // Note: Indexing adjusted for 0-based Java strings
-                t = (d * (t - T.charAt(s) * h) + T.charAt(s + m)) % q;
-
-                // Correction for Java's remainder operator to ensure a positive mod
-                if (t < 0) {
-                    t += q;
-                }
-            }
-        }
-    }
-
-    public static void main(String[] args) {
-        // Example: Pattern occurs in the text
-        String T1 = "2359023141526739921";
-        String P1 = "31415";
-
-        int shift = rabinKarp(T1, P1, 10, 13);
-
-        if (shift != -1) {
-            System.out.println("Pattern occurs with shift " + shift);
-        } else {
-            System.out.println("Pattern does not occur in text");
-        }
     }
 }
