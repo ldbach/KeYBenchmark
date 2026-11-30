@@ -40,7 +40,7 @@ public class RabinKarp {
 
     /*@
       @ public normal_behavior
-      @ requires q > 0;
+      @ requires q > 1;
       @ ensures \result == hash % q;
       @ assignable \nothing;
       @*/
@@ -182,17 +182,26 @@ public class RabinKarp {
 
     /*@
       @ public normal_behavior
-      @ requires q > 0;
+      @ requires s != null && 0 <= start && length >= 1;
+      @ requires start + length + 1 <= s.length;
+      @ requires d >= 1;
+      @ requires q > 1;
+      @ requires \dl_pow(d, 0) == 1;
+      @ requires (\forall int e; e >= 0;
+      @     \dl_pow(d, e + 1) == d * \dl_pow(d, e));
       @ ensures
-      @   ((currentHash - outgoing * pw) * d + incoming) % q
+      @   (\sum int j; 0 <= j && j < length;
+      @       s[start + 1 + j] * \dl_pow(d, length - 1 - j)) % q
       @   ==
-      @   (((currentHash % q) - outgoing * pw) * d + incoming) % q;
+      @   (d * ((\sum int j; 0 <= j && j < length;
+      @       s[start + j] * \dl_pow(d, length - 1 - j))
+      @       - s[start] * \dl_pow(d, length - 1))
+      @       + s[start + length]) % q;
       @ assignable \nothing;
       @*/
     public static void rollModuloLemma(
-            int currentHash, int outgoing,
-            int incoming, int pw, int d, int q) {
-
+            int[] s, int start, int length, int d, int q) {
+        rollLemma(s, start, length, d);
     }
 
     /*@
@@ -291,16 +300,7 @@ public class RabinKarp {
 
             if (s < text.length - pattern.length) {
 
-                rollLemma(text, s, pattern.length, d);
-
-                rollModuloLemma(
-                        windowHash,
-                        text[s],
-                        text[s + pattern.length],
-                        pw,
-                        d,
-                        q
-                );
+                rollModuloLemma(text, s, pattern.length, d, q);
 
                 windowHash = rollHash(
                         windowHash,

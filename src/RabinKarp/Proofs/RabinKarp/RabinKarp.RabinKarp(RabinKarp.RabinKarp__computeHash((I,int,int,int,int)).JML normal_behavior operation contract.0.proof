@@ -88,7 +88,7 @@
 \proof {
 (keyLog "0" (keyUser "ducba" ) (keyVersion "a5fb9cec151002988efa0edcdf9d5081e25c23b7"))
 
-(autoModeTime "2809")
+(autoModeTime "395")
 
 (branch "dummy ID"
  (builtin "One Step Simplification" (formula "1"))
@@ -163,9 +163,9 @@
       (rule "tryEmpty" (formula "19") (term "1"))
       (rule "emptyModality" (formula "19") (term "1"))
       (rule "andRight" (formula "19"))
-      (branch "Case 1"
+      (branch
          (rule "andRight" (formula "19"))
-         (branch "Case 1"
+         (branch
              (builtin "One Step Simplification" (formula "19"))
             (rule "selectOfAnonEQ" (formula "19") (term "0,2,0,0") (ifseqformula "15"))
              (builtin "One Step Simplification" (formula "19") (ifInst ""  (formula "18")))
@@ -176,18 +176,15 @@
              (builtin "One Step Simplification" (formula "19") (ifInst ""  (formula "2")))
             (rule "selectOfAnonEQ" (formula "19") (term "0,2,0,0") (ifseqformula "11"))
              (builtin "One Step Simplification" (formula "19") (ifInst ""  (formula "18")) (ifInst ""  (formula "2")))
-            (rule "inEqSimp_gtToGeq" (formula "8"))
-            (rule "mul_literals" (formula "8") (term "1,0,0"))
-            (rule "add_literals" (formula "8") (term "0,0"))
             (rule "applyEq" (formula "19") (term "0,0") (ifseqformula "13"))
             (rule "close" (formula "19") (ifseqformula "17"))
          )
-         (branch "Case 2"
-             (builtin "One Step Simplification" (formula "19") (newnames "heapAtPre,o,f"))
+         (branch
+             (builtin "One Step Simplification" (formula "19"))
             (rule "closeTrue" (formula "19"))
          )
       )
-      (branch "Case 2"
+      (branch
           (builtin "One Step Simplification" (formula "19"))
          (rule "allRight" (formula "19") (inst "sk=f_0:Field"))
          (rule "allRight" (formula "19") (inst "sk=o_0:java.lang.Object"))
@@ -237,7 +234,7 @@
    (rule "close" (formula "15") (ifseqformula "14"))
 )
 (branch "Pre (computeHashWithWeights)"
-    (builtin "One Step Simplification" (formula "11") (ifInst ""  (formula "10")) (ifInst ""  (formula "5")) (ifInst ""  (formula "7")) (ifInst ""  (formula "10")) (ifInst ""  (formula "1")) (ifInst ""  (formula "10")) (ifInst ""  (formula "2")))
+    (builtin "One Step Simplification" (formula "11") (newnames "heapAtPre,o,f") (ifInst ""  (formula "10")) (ifInst ""  (formula "5")) (ifInst ""  (formula "7")) (ifInst ""  (formula "10")) (ifInst ""  (formula "1")) (ifInst ""  (formula "10")) (ifInst ""  (formula "2")))
    (rule "eqSymm" (formula "11") (term "1,0,1,1,1"))
    (rule "polySimp_mulComm0" (formula "11") (term "0,1,0,1,1,1"))
    (rule "polySimp_addComm0" (formula "11") (term "0,0,1"))
@@ -246,9 +243,6 @@
     (builtin "One Step Simplification" (formula "11"))
    (rule "powConcrete0" (formula "11") (term "0,1,1"))
     (builtin "One Step Simplification" (formula "11"))
-   (rule "inEqSimp_gtToGeq" (formula "8"))
-   (rule "mul_literals" (formula "8") (term "1,0,0"))
-   (rule "add_literals" (formula "8") (term "0,0"))
    (rule "inEqSimp_commuteLeq" (formula "11") (term "0"))
    (rule "replace_known_left" (formula "11") (term "0") (ifseqformula "4"))
     (builtin "One Step Simplification" (formula "11"))
@@ -256,8 +250,6 @@
    (rule "polySimp_mulComm0" (formula "1") (term "1,0,0"))
    (rule "polySimp_addComm1" (formula "1") (term "0"))
    (rule "polySimp_addAssoc" (formula "1") (term "0,0"))
-   (rule "inEqSimp_sepPosMonomial1" (formula "9"))
-   (rule "mul_literals" (formula "9") (term "1"))
    (rule "inEqSimp_sepNegMonomial1" (formula "1"))
    (rule "polySimp_mulLiterals" (formula "1") (term "0"))
    (rule "polySimp_elimOne" (formula "1") (term "0"))
