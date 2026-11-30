@@ -1,50 +1,37 @@
+
 package RabinKarp;
 
 public class RabinKarp {
 
     /*@
       @ public normal_behavior
-      @ requires a >= 0 && b >= 0;
-      @ ensures a * b >= 0;
-      @ assignable \nothing;
-      @*/
-    public static /*@ pure @*/ void mulNonNeg(int a, int b) {
-    }
-
-    /*@
-      @ public normal_behavior
-      @ requires q > 1 && a >= 0;
-      @ ensures 0 <= a % q && a % q < q;
-      @ assignable \nothing;
-      @*/
-    public static /*@ pure @*/ void modRange(int a, int q) {
-    }
-
-
-    /*@
-      @ public normal_behavior
       @ requires s != null && 0 <= start && length >= 1;
       @ requires start + length <= s.length;
-      @ requires d >= 0 && q > 1;
-      @ requires (\forall int k; 0 <= k && k < s.length; s[k] >= 0);
-      @ ensures 0 <= \result && \result < q;
+      @ requires d >= 1;
+      @ requires \dl_pow(d, 0) == 1;
+      @ requires (\forall int e; e >= 0;
+      @     \dl_pow(d, e + 1) == d * \dl_pow(d, e));
+      @ ensures \result == (\sum int j; 0 <= j && j < length;
+      @     s[start + j] * \dl_pow(d, length - 1 - j));
+      @ accessible s[*];
       @ assignable \nothing;
       @*/
-    public static int computeHashRange(
-            int[] s, int start, int length, int d, int q) {
+    public static /*@ pure @*/ int computeHashWithWeights(
+            int[] s, int start, int length, int d) {
 
         int hash = 0;
 
         /*@
           @ loop_invariant 0 <= i && i <= length;
-          @ loop_invariant 0 <= hash && hash < q;
+          @ loop_invariant hash * \dl_pow(d, length - i)
+          @     == (\sum int j; 0 <= j && j < i;
+          @         s[start + j] * \dl_pow(d, length - 1 - j));
           @ assignable \nothing;
           @ decreases length - i;
           @*/
         for (int i = 0; i < length; i++) {
-            mulNonNeg(hash, d);
-            modRange(hash * d + s[start + i], q);
-            hash = (hash * d + s[start + i]) % q;
+            //@ assert \dl_pow(d, length - i) == d * \dl_pow(d, length - 1 - i);
+            hash = hash * d + s[start + i];
         }
 
         return hash;
@@ -53,68 +40,67 @@ public class RabinKarp {
 
     /*@
       @ public normal_behavior
-      @ requires n >= 0;
-      @ requires d >= 0 && q > 1;
-      @ requires \dl_pow(d, 0) == 1;
-      @ requires (\forall int e; e >= 0;
-      @              \dl_pow(d, e + 1) == d * \dl_pow(d, e));
-      @ ensures 0 <= \result && \result < q;
-      @ ensures \result == \dl_pow(d, n) % q;
+      @ requires q > 0;
+      @ ensures \result == hash % q;
       @ assignable \nothing;
       @*/
-    public static int power(int n, int d, int q) {
-
-        int result = 1 % q;
-
-        /*@
-          @ loop_invariant 0 <= i && i <= n;
-          @ loop_invariant 0 <= result && result < q;
-          @ loop_invariant result == \dl_pow(d, i) % q;
-          @ assignable \nothing;
-          @ decreases n - i;
-          @*/
-        for (int i = 0; i < n; i++) {
-            mulNonNeg(result, d);
-            modRange(result * d, q);
-
-            //@ assert \dl_pow(d, i + 1) == d * \dl_pow(d, i);
-
-            result = (result * d) % q;
-        }
-
-        return result;
+    public static int applyModulo(int hash, int q) {
+        return hash % q;
     }
 
 
     /*@
       @ public normal_behavior
-      @ requires 0 <= currentHash && currentHash < q;
-      @ requires outgoing >= 0 && incoming >= 0;
-      @ requires 0 <= pw && pw < q;
-      @ requires d >= 0 && q > 1;
-      @ ensures 0 <= \result && \result < q;
+      @ requires s != null && 0 <= start && length >= 1;
+      @ requires start + length <= s.length;
+      @ requires d >= 1;
+      @ requires q > 0;
+      @ requires \dl_pow(d, 0) == 1;
+      @ requires (\forall int e; e >= 0;
+      @     \dl_pow(d, e + 1) == d * \dl_pow(d, e));
       @ ensures \result ==
-      @   (((currentHash - ((outgoing * pw) % q) + q) % q)
-      @       * d + incoming) % q;
+      @     (\sum int j; 0 <= j && j < length;
+      @         s[start + j] * \dl_pow(d, length - 1 - j)) % q;
       @ assignable \nothing;
       @*/
-    public static int rollHash(
-            int currentHash, int outgoing, int incoming,
-            int pw, int d, int q) {
+    public static int computeHash(
+            int[] s, int start, int length, int d, int q) {
 
-        mulNonNeg(outgoing, pw);
-        modRange(outgoing * pw, q);
+        int hash = computeHashWithWeights(s, start, length, d);
 
-        int removed = (outgoing * pw) % q;
+        return applyModulo(hash, q);
+    }
 
-        int normalized = (currentHash - removed + q) % q;
 
-        mulNonNeg(normalized, d);
-        modRange(normalized * d + incoming, q);
+    /*@
+      @ public normal_behavior
+      @ requires true;
+      @ ensures \result ==
+      @     (currentHash - outgoing * pw) * d + incoming;
+      @ assignable \nothing;
+      @*/
+    public static /*@ pure @*/ int rollHashWithWeights(
+            int currentHash, int outgoing,
+            int incoming, int pw, int d) {
 
-        int nextHash = (normalized * d + incoming) % q;
+        return (currentHash - outgoing * pw) * d + incoming;
+    }
 
-        return nextHash;
+
+    /*@
+      @ public normal_behavior
+      @ requires q > 0;
+      @ ensures \result ==
+      @     rollHashWithWeights(
+      @         currentHash, outgoing, incoming, pw, d) % q;
+      @ assignable \nothing;
+      @*/
+    public static /*@ pure @*/ int rollHash(
+            int currentHash, int outgoing,
+            int incoming, int pw, int d, int q) {
+
+        return rollHashWithWeights(
+                currentHash, outgoing, incoming, pw, d) % q;
     }
 
 
@@ -124,21 +110,22 @@ public class RabinKarp {
       @ requires 0 <= s;
       @ requires s + pattern.length <= text.length;
       @ ensures \result <==>
-      @   (\forall int i; 0 <= i && i < pattern.length;
-      @       pattern[i] == text[s + i]);
+      @     (\forall int i;
+      @         0 <= i && i < pattern.length;
+      @         pattern[i] == text[s + i]);
       @ assignable \nothing;
       @*/
-    public static boolean matchesAt(
+    private static boolean matchesAt(
             int[] text, int[] pattern, int s) {
 
-        /*@
-          @ loop_invariant 0 <= i && i <= pattern.length;
-          @ loop_invariant
-          @   (\forall int k; 0 <= k && k < i;
-          @       pattern[k] == text[s + k]);
-          @ assignable \nothing;
-          @ decreases pattern.length - i;
-          @*/
+    /*@
+      @ loop_invariant 0 <= i && i <= pattern.length;
+      @ loop_invariant (\forall int k;
+      @     0 <= k && k < i;
+      @     pattern[k] == text[s + k]);
+      @ assignable \nothing;
+      @ decreases pattern.length - i;
+      @*/
         for (int i = 0; i < pattern.length; i++) {
             if (pattern[i] != text[s + i]) {
                 return false;
@@ -151,30 +138,115 @@ public class RabinKarp {
 
     /*@
       @ public normal_behavior
-      @ requires text != null && pattern != null;
-      @ requires pattern.length >= 1;
-      @ requires d >= 0 && q > 1;
-      @ requires (\forall int k; 0 <= k && k < text.length;
-      @              text[k] >= 0);
-      @ requires (\forall int k; 0 <= k && k < pattern.length;
-      @              pattern[k] >= 0);
+      @ requires s != null && 0 <= start && length >= 1;
+      @ requires start + length + 1 <= s.length;
+      @ requires d >= 1;
       @ requires \dl_pow(d, 0) == 1;
       @ requires (\forall int e; e >= 0;
-      @              \dl_pow(d, e + 1) == d * \dl_pow(d, e));
-      @ ensures \result == -1 ||
-      @   (0 <= \result &&
-      @    \result + pattern.length <= text.length &&
-      @    (\forall int i; 0 <= i && i < pattern.length;
-      @        text[\result + i] == pattern[i]));
-      @ ensures \result >= 0 ==>
-      @   (\forall int k; 0 <= k && k < \result;
-      @       !(\forall int i; 0 <= i && i < pattern.length;
-      @           text[k + i] == pattern[i]));
+      @     \dl_pow(d, e + 1) == d * \dl_pow(d, e));
+      @ ensures
+      @   (\sum int j; 0 <= j && j < length;
+      @       s[start + 1 + j] * \dl_pow(d, length - 1 - j))
+      @   ==
+      @   d * ((\sum int j; 0 <= j && j < length;
+      @             s[start + j] * \dl_pow(d, length - 1 - j))
+      @          - s[start] * \dl_pow(d, length - 1))
+      @   + s[start + length];
+      @ assignable \nothing;
+      @*/
+    public static void rollLemma(int[] s, int start, int length, int d) {
+
+        int i = 0;
+
+        //@ assert \dl_pow(d, length) == d * \dl_pow(d, length - 1);
+
+        /*@
+          @ loop_invariant 0 <= i && i <= length;
+          @ loop_invariant
+          @   (\sum int j; 0 <= j && j < i;
+          @       s[start + 1 + j] * \dl_pow(d, length - 1 - j))
+          @   ==
+          @   d * ((\sum int j; 0 <= j && j < i;
+          @             s[start + j] * \dl_pow(d, length - 1 - j))
+          @          - s[start] * \dl_pow(d, length - 1))
+          @   + s[start + i] * \dl_pow(d, length - i);
+          @ assignable \nothing;
+          @ decreases length - i;
+          @*/
+        while (i < length) {
+            //@ assert \dl_pow(d, length - i) == d * \dl_pow(d, length - 1 - i);
+            i++;
+        }
+    }
+
+
+    /*@
+      @ public normal_behavior
+      @ requires q > 0;
+      @ ensures
+      @   ((currentHash - outgoing * pw) * d + incoming) % q
+      @   ==
+      @   (((currentHash % q) - outgoing * pw) * d + incoming) % q;
+      @ assignable \nothing;
+      @*/
+    public static void rollModuloLemma(
+            int currentHash, int outgoing,
+            int incoming, int pw, int d, int q) {
+
+    }
+
+    /*@
+      @ public normal_behavior
+      @ requires n >= 0;
+      @ requires d >= 1;
+      @ requires \dl_pow(d, 0) == 1;
+      @ requires (\forall int e; e >= 0;
+      @     \dl_pow(d, e + 1) == d * \dl_pow(d, e));
+      @ ensures \result == \dl_pow(d, n);
+      @ assignable \nothing;
+      @*/
+    public static int power(int n, int d) {
+
+        int r = 1;
+
+        /*@
+          @ loop_invariant 0 <= i && i <= n;
+          @ loop_invariant r == \dl_pow(d, i);
+          @ assignable \nothing;
+          @ decreases n - i;
+          @*/
+        for (int i = 0; i < n; i++) {
+            //@ assert \dl_pow(d, i + 1) == d * \dl_pow(d, i);
+            r = r * d;
+        }
+
+        return r;
+    }
+
+    /*@
+      @ public normal_behavior
+      @ requires text != null && pattern != null;
+      @ requires pattern.length >= 1;
+      @ requires d >= 1 && q > 0;
+      @ requires \dl_pow(d, 0) == 1;
+      @ requires (\forall int e; e >= 0;
+      @     \dl_pow(d, e + 1) == d * \dl_pow(d, e));
+      @ ensures \result == -1 || \result <= text.length - pattern.length;
+      @ ensures \result != -1 ==>
+      @     (\forall int i;
+      @         0 <= i && i < pattern.length;
+      @         pattern[i] == text[\result + i]);
       @ ensures \result == -1 ==>
-      @   (\forall int k; 0 <= k &&
-      @       k + pattern.length <= text.length;
-      @       !(\forall int i; 0 <= i && i < pattern.length;
-      @           text[k + i] == pattern[i]));
+      @     (\forall int s;
+      @         0 <= s && s <= text.length - pattern.length;
+      @         !(\forall int i;
+      @             0 <= i && i < pattern.length;
+      @             pattern[i] == text[s + i]));
+      @ ensures \result != -1 ==>
+      @     (\forall int s; 0 <= s && s < \result;
+      @         !(\forall int i;
+      @             0 <= i && i < pattern.length;
+      @             pattern[i] == text[s + i]));
       @ assignable \nothing;
       @*/
     public static int rabinKarpCore(
@@ -184,44 +256,60 @@ public class RabinKarp {
             return -1;
         }
 
-        int pw = power(pattern.length - 1, d, q);
+        int pw = power(pattern.length - 1, d);
 
-        int patternHash = computeHashRange(
-                pattern, 0, pattern.length, d, q);
+        int patternHash =
+                computeHash(pattern, 0, pattern.length, d, q);
 
-        int windowHash = computeHashRange(
-                text, 0, pattern.length, d, q);
+        int windowHash =
+                computeHash(text, 0, pattern.length, d, q);
 
         /*@
           @ loop_invariant 0 <= s &&
-          @   s <= text.length - pattern.length + 1;
-          @ loop_invariant 0 <= windowHash && windowHash < q;
-          @ loop_invariant 0 <= patternHash && patternHash < q;
-          @ loop_invariant 0 <= pw && pw < q;
-          @ loop_invariant
-          @   (\forall int k; 0 <= k && k < s;
-          @       !matchesAt(text, pattern, k));
+          @     s <= text.length - pattern.length + 1;
+          @ loop_invariant pw == \dl_pow(d, pattern.length - 1);
+          @ loop_invariant patternHash ==
+          @     (\sum int j; 0 <= j && j < pattern.length;
+          @         pattern[j] * \dl_pow(d, pattern.length - 1 - j)) % q;
+          @ loop_invariant s + pattern.length <= text.length ==>
+          @     windowHash ==
+          @     (\sum int j; 0 <= j && j < pattern.length;
+          @         text[s + j] * \dl_pow(d, pattern.length - 1 - j)) % q;
+          @ loop_invariant (\forall int k; 0 <= k && k < s;
+          @     !(\forall int i;
+          @         0 <= i && i < pattern.length;
+          @         pattern[i] == text[k + i]));
           @ assignable \nothing;
-          @ decreases text.length - pattern.length + 1 - s;
+          @ decreases text.length - pattern.length - s + 1;
           @*/
-        for (int s = 0;
-             s <= text.length - pattern.length;
-             s++) {
+        for (int s = 0; s <= text.length - pattern.length; s++) {
 
-            if (patternHash == windowHash) {
-                if (matchesAt(text, pattern, s)) {
-                    return s;
-                }
+            if (patternHash == windowHash &&
+                    matchesAt(text, pattern, s)) {
+                return s;
             }
 
             if (s < text.length - pattern.length) {
+
+                rollLemma(text, s, pattern.length, d);
+
+                rollModuloLemma(
+                        windowHash,
+                        text[s],
+                        text[s + pattern.length],
+                        pw,
+                        d,
+                        q
+                );
+
                 windowHash = rollHash(
                         windowHash,
                         text[s],
                         text[s + pattern.length],
                         pw,
                         d,
-                        q);
+                        q
+                );
             }
         }
 

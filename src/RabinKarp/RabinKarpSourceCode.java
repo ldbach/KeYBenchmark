@@ -6,7 +6,7 @@ package RabinKarp;
 
 // need accessible nothing
 
-public class RabinKarpFull {
+public class RabinKarpSourceCode {
 
     /*
      * Computes h = d^(m-1) mod q.

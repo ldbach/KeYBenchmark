@@ -1,0 +1,287 @@
+\profile "Java Profile";
+
+\settings {
+    "Choice" : {
+        "JavaCard" : "JavaCard:off",
+        "Strings" : "Strings:on",
+        "assertions" : "assertions:safe",
+        "bigint" : "bigint:on",
+        "finalFields" : "finalFields:immutable",
+        "floatRules" : "floatRules:strictfpOnly",
+        "initialisation" : "initialisation:disableStaticInitialisation",
+        "intRules" : "intRules:arithmeticSemanticsIgnoringOF",
+        "integerSimplificationRules" : "integerSimplificationRules:full",
+        "javaLoopTreatment" : "javaLoopTreatment:efficient",
+        "mergeGenerateIsWeakeningGoal" : "mergeGenerateIsWeakeningGoal:off",
+        "methodExpansion" : "methodExpansion:modularOnly",
+        "modelFields" : "modelFields:treatAsAxiom",
+        "moreSeqRules" : "moreSeqRules:off",
+        "permissions" : "permissions:off",
+        "programRules" : "programRules:Java",
+        "reach" : "reach:on",
+        "runtimeExceptions" : "runtimeExceptions:ban",
+        "sequences" : "sequences:on",
+        "soundDefaultContracts" : "soundDefaultContracts:on"
+    },
+    "Labels" : {
+        "UseOriginLabels" : true
+    },
+    "NewSMT" : {
+        
+    },
+    "SMTSettings" : {
+        "SelectedTaclets" : [
+            
+        ],
+        "UseBuiltUniqueness" : false,
+        "explicitTypeHierarchy" : false,
+        "instantiateHierarchyAssumptions" : true,
+        "integersMaximum" : 2147483645,
+        "integersMinimum" : -2147483645,
+        "invariantForall" : false,
+        "maxGenericSorts" : 2,
+        "useConstantsForBigOrSmallIntegers" : true,
+        "useUninterpretedMultiplication" : true
+    },
+    "Strategy" : {
+        "ActiveStrategy" : "Modular JavaDL Strategy",
+        "MaximumNumberOfAutomaticApplications" : 5000,
+        "Timeout" : -1,
+        "options" : {
+            "AUTO_INDUCTION_OPTIONS_KEY" : "AUTO_INDUCTION_OFF",
+            "BLOCK_OPTIONS_KEY" : "BLOCK_CONTRACT_INTERNAL",
+            "CLASS_AXIOM_OPTIONS_KEY" : "CLASS_AXIOM_FREE",
+            "DEP_OPTIONS_KEY" : "DEP_ON",
+            "HEAP_REDUCTION_OPTIONS_KEY" : "HEAP_REDUCTION_NORMAL",
+            "LOOP_OPTIONS_KEY" : "LOOP_SCOPE_INV_TACLET",
+            "METHOD_OPTIONS_KEY" : "METHOD_CONTRACT",
+            "MPS_OPTIONS_KEY" : "MPS_MERGE",
+            "NON_LIN_ARITH_OPTIONS_KEY" : "NON_LIN_ARITH_DEF_OPS",
+            "OSS_OPTIONS_KEY" : "OSS_ON",
+            "QUANTIFIERS_OPTIONS_KEY" : "QUANTIFIERS_NON_SPLITTING_WITH_PROGS",
+            "QUERYAXIOM_OPTIONS_KEY" : "QUERYAXIOM_ON",
+            "QUERY_NEW_OPTIONS_KEY" : "QUERY_RESTRICTED",
+            "SPLITTING_OPTIONS_KEY" : "SPLITTING_DELAYED",
+            "STOPMODE_OPTIONS_KEY" : "STOPMODE_DEFAULT",
+            "SYMBOLIC_EXECUTION_ALIAS_CHECK_OPTIONS_KEY" : "SYMBOLIC_EXECUTION_ALIAS_CHECK_NEVER",
+            "SYMBOLIC_EXECUTION_NON_EXECUTION_BRANCH_HIDING_OPTIONS_KEY" : "SYMBOLIC_EXECUTION_NON_EXECUTION_BRANCH_HIDING_OFF",
+            "TRIGGERS_OPTIONS_KEY" : "TRIGGERS_BEST",
+            "USER_TACLETS_OPTIONS_KEY1" : "USER_TACLETS_OFF",
+            "USER_TACLETS_OPTIONS_KEY2" : "USER_TACLETS_OFF",
+            "USER_TACLETS_OPTIONS_KEY3" : "USER_TACLETS_OFF",
+            "VBT_PHASE" : "VBT_SYM_EX"
+        }
+    }
+} 
+
+
+\javaSource "../..";
+
+\proofObligation 
+// 
+{
+    "class" : "de.uka.ilkd.key.proof.init.FunctionalOperationContractPO",
+    "contract" : "RabinKarp.RabinKarp[RabinKarp.RabinKarp::computeHash([I,int,int,int,int)].JML normal_behavior operation contract.0",
+    "name" : "RabinKarp.RabinKarp[RabinKarp.RabinKarp::computeHash([I,int,int,int,int)].JML normal_behavior operation contract.0"
+}
+
+\proof {
+(keyLog "0" (keyUser "ducba" ) (keyVersion "a5fb9cec151002988efa0edcdf9d5081e25c23b7"))
+
+(autoModeTime "2809")
+
+(branch "dummy ID"
+ (builtin "One Step Simplification" (formula "1"))
+(rule "impRight" (formula "1"))
+(rule "andLeft" (formula "1"))
+(rule "andLeft" (formula "2"))
+(rule "andLeft" (formula "1"))
+(rule "andLeft" (formula "3"))
+(rule "andLeft" (formula "5"))
+(rule "andLeft" (formula "1"))
+(rule "andLeft" (formula "4"))
+(rule "andLeft" (formula "8"))
+(rule "notLeft" (formula "4"))
+(rule "andLeft" (formula "8"))
+(rule "andLeft" (formula "9"))
+(rule "andLeft" (formula "10"))
+(rule "notLeft" (formula "11"))
+(rule "eqSymm" (formula "12") (term "0,0,0,1"))
+(rule "eqSymm" (formula "12") (term "1,0,0,1,0,1"))
+(rule "eqSymm" (formula "10") (term "1,0"))
+(rule "replace_known_right" (formula "2") (term "0") (ifseqformula "11"))
+ (builtin "One Step Simplification" (formula "2"))
+(rule "polySimp_elimSub" (formula "12") (term "1,1,2,0,0,0,0,0,1"))
+(rule "polySimp_elimSub" (formula "12") (term "0,1,1,2,0,0,0,0,0,1"))
+(rule "mul_literals" (formula "12") (term "1,0,1,1,2,0,0,0,0,0,1"))
+(rule "polySimp_mulComm0" (formula "10") (term "0,1,0"))
+(rule "polySimp_addComm0" (formula "6") (term "0"))
+(rule "polySimp_addComm0" (formula "10") (term "1,1,1,0"))
+(rule "polySimp_addComm0" (formula "12") (term "0,1,1,2,0,0,0,0,0,1"))
+(rule "powConcrete0" (formula "9") (term "0"))
+ (builtin "One Step Simplification" (formula "9"))
+(rule "true_left" (formula "9"))
+(rule "inEqSimp_commuteLeq" (formula "4"))
+(rule "inEqSimp_commuteLeq" (formula "6"))
+(rule "assignment" (formula "11") (term "1"))
+ (builtin "One Step Simplification" (formula "11"))
+(rule "methodBodyExpand" (formula "11") (term "1") (newnames "heapBefore_computeHash,savedHeapBefore_computeHash"))
+ (builtin "One Step Simplification" (formula "11"))
+(rule "variableDeclarationAssign" (formula "11") (term "1"))
+(rule "variableDeclaration" (formula "11") (term "1") (newnames "hash"))
+ (builtin "Use Operation Contract" (formula "11") (newnames "heapBefore_computeHashWithWeights,result_computeHashWithWeights,exc_0,heapAfter_computeHashWithWeights,anon_heap_computeHashWithWeights") (contract "RabinKarp.RabinKarp[RabinKarp.RabinKarp::computeHashWithWeights([I,int,int,int)].JML normal_behavior operation contract.0") (modality "diamond"))
+(branch "Post (computeHashWithWeights)"
+    (builtin "One Step Simplification" (formula "13"))
+    (builtin "One Step Simplification" (formula "11"))
+   (rule "andLeft" (formula "11"))
+   (rule "andLeft" (formula "12"))
+   (rule "andLeft" (formula "13"))
+   (rule "eqSymm" (formula "13"))
+   (rule "polySimp_elimSub" (formula "13") (term "1,1,2,0"))
+   (rule "polySimp_elimSub" (formula "13") (term "0,1,1,2,0"))
+   (rule "mul_literals" (formula "13") (term "1,0,1,1,2,0"))
+   (rule "polySimp_addComm0" (formula "13") (term "0,1,1,2,0"))
+   (rule "assignment" (formula "15") (term "1"))
+    (builtin "One Step Simplification" (formula "15"))
+   (rule "returnUnfold" (formula "15") (term "1") (inst "#v0=i"))
+   (rule "variableDeclarationAssign" (formula "15") (term "1"))
+   (rule "variableDeclaration" (formula "15") (term "1") (newnames "i"))
+    (builtin "Use Operation Contract" (formula "15") (newnames "heapBefore_applyModulo,result_applyModulo,exc_1,heapAfter_applyModulo,anon_heap_applyModulo") (contract "RabinKarp.RabinKarp[RabinKarp.RabinKarp::applyModulo(int,int)].JML normal_behavior operation contract.0") (modality "diamond"))
+   (branch "Post (applyModulo)"
+       (builtin "One Step Simplification" (formula "17"))
+       (builtin "One Step Simplification" (formula "15"))
+      (rule "andLeft" (formula "15"))
+      (rule "andLeft" (formula "16"))
+      (rule "andLeft" (formula "17"))
+      (rule "eqSymm" (formula "17"))
+      (rule "assignment" (formula "19") (term "1"))
+       (builtin "One Step Simplification" (formula "19"))
+      (rule "methodCallReturn" (formula "19") (term "1"))
+      (rule "assignment" (formula "19") (term "1"))
+       (builtin "One Step Simplification" (formula "19"))
+      (rule "methodCallEmpty" (formula "19") (term "1"))
+      (rule "tryEmpty" (formula "19") (term "1"))
+      (rule "emptyModality" (formula "19") (term "1"))
+      (rule "andRight" (formula "19"))
+      (branch "Case 1"
+         (rule "andRight" (formula "19"))
+         (branch "Case 1"
+             (builtin "One Step Simplification" (formula "19"))
+            (rule "selectOfAnonEQ" (formula "19") (term "0,2,0,0") (ifseqformula "15"))
+             (builtin "One Step Simplification" (formula "19") (ifInst ""  (formula "18")))
+            (rule "ifthenelse_negated" (formula "19") (term "0,2,0,0"))
+            (rule "selectOfAnonEQ" (formula "13") (term "0,2,0") (ifseqformula "11"))
+             (builtin "One Step Simplification" (formula "13") (ifInst ""  (formula "18")) (ifInst ""  (formula "2")))
+            (rule "selectCreatedOfAnonEQ" (formula "19") (term "0,0,0,2,0,0") (ifseqformula "11"))
+             (builtin "One Step Simplification" (formula "19") (ifInst ""  (formula "2")))
+            (rule "selectOfAnonEQ" (formula "19") (term "0,2,0,0") (ifseqformula "11"))
+             (builtin "One Step Simplification" (formula "19") (ifInst ""  (formula "18")) (ifInst ""  (formula "2")))
+            (rule "inEqSimp_gtToGeq" (formula "8"))
+            (rule "mul_literals" (formula "8") (term "1,0,0"))
+            (rule "add_literals" (formula "8") (term "0,0"))
+            (rule "applyEq" (formula "19") (term "0,0") (ifseqformula "13"))
+            (rule "close" (formula "19") (ifseqformula "17"))
+         )
+         (branch "Case 2"
+             (builtin "One Step Simplification" (formula "19") (newnames "heapAtPre,o,f"))
+            (rule "closeTrue" (formula "19"))
+         )
+      )
+      (branch "Case 2"
+          (builtin "One Step Simplification" (formula "19"))
+         (rule "allRight" (formula "19") (inst "sk=f_0:Field"))
+         (rule "allRight" (formula "19") (inst "sk=o_0:java.lang.Object"))
+         (rule "orRight" (formula "19"))
+         (rule "eqSymm" (formula "20"))
+         (rule "pullOutSelect" (formula "20") (term "0") (inst "selectSK=f_0_0:any"))
+         (rule "simplifySelectOfAnonEQ" (formula "1") (ifseqformula "16"))
+          (builtin "One Step Simplification" (formula "1"))
+         (rule "eqSymm" (formula "21"))
+         (rule "pullOutSelect" (formula "1") (term "0,0,1,0,0") (inst "selectSK=java_lang_Objectcreated_0:boolean"))
+         (rule "simplifySelectOfAnonEQ" (formula "1") (ifseqformula "13"))
+          (builtin "One Step Simplification" (formula "1") (ifInst ""  (formula "21")))
+         (rule "applyEqReverse" (formula "2") (term "0,0,1,0,0") (ifseqformula "1"))
+         (rule "replace_known_right" (formula "2") (term "0,0") (ifseqformula "21"))
+          (builtin "One Step Simplification" (formula "2"))
+         (rule "simplifySelectOfAnonEQ" (formula "2") (ifseqformula "13"))
+          (builtin "One Step Simplification" (formula "2") (ifInst ""  (formula "21")) (ifInst ""  (formula "22")))
+         (rule "closeFalse" (formula "2"))
+      )
+   )
+   (branch "Exceptional Post (applyModulo)"
+       (builtin "One Step Simplification" (formula "17"))
+       (builtin "One Step Simplification" (formula "15"))
+      (rule "andLeft" (formula "15"))
+      (rule "andLeft" (formula "16"))
+      (rule "andLeft" (formula "17"))
+      (rule "andLeft" (formula "16"))
+      (rule "notLeft" (formula "16"))
+      (rule "close" (formula "19") (ifseqformula "18"))
+   )
+   (branch "Pre (applyModulo)"
+       (builtin "One Step Simplification" (formula "15") (ifInst ""  (formula "8")))
+      (rule "wellFormedAnonEQ" (formula "15") (ifseqformula "11"))
+      (rule "replace_known_left" (formula "15") (term "0") (ifseqformula "1"))
+       (builtin "One Step Simplification" (formula "15") (ifInst ""  (formula "10")))
+      (rule "closeTrue" (formula "15"))
+   )
+)
+(branch "Exceptional Post (computeHashWithWeights)"
+    (builtin "One Step Simplification" (formula "13"))
+    (builtin "One Step Simplification" (formula "11"))
+   (rule "andLeft" (formula "11"))
+   (rule "andLeft" (formula "12"))
+   (rule "andLeft" (formula "13"))
+   (rule "andLeft" (formula "12"))
+   (rule "notLeft" (formula "12"))
+   (rule "close" (formula "15") (ifseqformula "14"))
+)
+(branch "Pre (computeHashWithWeights)"
+    (builtin "One Step Simplification" (formula "11") (ifInst ""  (formula "10")) (ifInst ""  (formula "5")) (ifInst ""  (formula "7")) (ifInst ""  (formula "10")) (ifInst ""  (formula "1")) (ifInst ""  (formula "10")) (ifInst ""  (formula "2")))
+   (rule "eqSymm" (formula "11") (term "1,0,1,1,1"))
+   (rule "polySimp_mulComm0" (formula "11") (term "0,1,0,1,1,1"))
+   (rule "polySimp_addComm0" (formula "11") (term "0,0,1"))
+   (rule "polySimp_addComm0" (formula "11") (term "1,1,1,0,1,1,1"))
+   (rule "replace_known_left" (formula "11") (term "1,1,1") (ifseqformula "9"))
+    (builtin "One Step Simplification" (formula "11"))
+   (rule "powConcrete0" (formula "11") (term "0,1,1"))
+    (builtin "One Step Simplification" (formula "11"))
+   (rule "inEqSimp_gtToGeq" (formula "8"))
+   (rule "mul_literals" (formula "8") (term "1,0,0"))
+   (rule "add_literals" (formula "8") (term "0,0"))
+   (rule "inEqSimp_commuteLeq" (formula "11") (term "0"))
+   (rule "replace_known_left" (formula "11") (term "0") (ifseqformula "4"))
+    (builtin "One Step Simplification" (formula "11"))
+   (rule "inEqSimp_leqRight" (formula "11"))
+   (rule "polySimp_mulComm0" (formula "1") (term "1,0,0"))
+   (rule "polySimp_addComm1" (formula "1") (term "0"))
+   (rule "polySimp_addAssoc" (formula "1") (term "0,0"))
+   (rule "inEqSimp_sepPosMonomial1" (formula "9"))
+   (rule "mul_literals" (formula "9") (term "1"))
+   (rule "inEqSimp_sepNegMonomial1" (formula "1"))
+   (rule "polySimp_mulLiterals" (formula "1") (term "0"))
+   (rule "polySimp_elimOne" (formula "1") (term "0"))
+   (rule "inEqSimp_contradInEq0" (formula "7") (ifseqformula "1"))
+   (rule "andLeft" (formula "7"))
+   (rule "inEqSimp_homoInEq1" (formula "7"))
+   (rule "polySimp_mulComm0" (formula "7") (term "1,0"))
+   (rule "polySimp_rightDist" (formula "7") (term "1,0"))
+   (rule "polySimp_rightDist" (formula "7") (term "0,1,0"))
+   (rule "mul_literals" (formula "7") (term "0,0,1,0"))
+   (rule "polySimp_addAssoc" (formula "7") (term "0"))
+   (rule "polySimp_addComm1" (formula "7") (term "0,0"))
+   (rule "polySimp_pullOutFactor1b" (formula "7") (term "0"))
+   (rule "add_literals" (formula "7") (term "1,1,0"))
+   (rule "times_zero_1" (formula "7") (term "1,0"))
+   (rule "add_zero_right" (formula "7") (term "0"))
+   (rule "polySimp_addAssoc" (formula "7") (term "0"))
+   (rule "polySimp_addComm0" (formula "7") (term "0,0"))
+   (rule "polySimp_pullOutFactor1b" (formula "7") (term "0"))
+   (rule "add_literals" (formula "7") (term "1,1,0"))
+   (rule "times_zero_1" (formula "7") (term "1,0"))
+   (rule "add_literals" (formula "7") (term "0"))
+   (rule "leq_literals" (formula "7"))
+   (rule "closeFalse" (formula "7"))
+)
+)
+}
